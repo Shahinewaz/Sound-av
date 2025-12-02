@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Aviator Admin</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+</head>
+<body style="margin:0;background:#fff">
+
+<div style="height:50px;background:#8e44ad;color:#000;font:bold 24px arial;text-align:center;line-height:50px">
+    Aviator Control Panel
+</div>
+
+<div style="padding:20px">
+    <div style="font:20px arial;margin-bottom:10px">
+        Set Crash Value
+    </div>
+
+    <input id="i" type="number" step="0.01" min="1" max="2000" placeholder="1.00 - 2000.00" 
+           style="width:100%;height:55px;font-size:28px;text-align:center;border:1px solid #aaa;outline:none">
+
+    <button onclick="go()" 
+            style="margin-top:15px;width:100%;height:55px;font-size:26px;background:#8e44ad;color:#fff;border:none">
+        Set value
+    </button>
+
+    <div style="margin-top:30px;font:20px arial;color:#333">
+        History
+    </div>
+
+    <div id="h" style="margin-top:10px;font:24px arial;word-spacing:18px;text-align:center;color:#000"></div>
+</div>
+
+<script>
+// Your Firebase configuration
+const firebaseConfig = {
+    apiKey: "AIzaSyA3kgTqwWnxGoM-rAammwjsXIkP6Wa4iEY",
+    authDomain: "avaitor-67ceb.firebaseapp.com",
+    databaseURL: "https://avaitor-67ceb-default-rtdb.firebaseio.com",
+    projectId: "avaitor-67ceb",
+    storageBucket: "avaitor-67ceb.firebasestorage.app",
+    messagingSenderId: "729167805060",
+    appId: "1:729167805060:web:416b149a6704a2bf8620d1",
+    measurementId: "G-3W8CJGDZDS"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+
+let a = [];
+document.getElementById('h').innerHTML = '';
+
+function go(){
+    let v = document.getElementById('i').value;
+    if(v >= 1 && v <= 2000){
+        // Firebase-এ ক্রাশ ভ্যালু সেট করুন
+        database.ref('game/crashValue').set(parseFloat(v));
+        
+        a.unshift(v + 'x');
+        document.getElementById('h').innerHTML = a.join('   ');
+        document.getElementById('i').value = '';
+        
+        alert('Crash value set to: ' + v + 'x');
+    } else {
+        alert('Please enter value between 1.00 and 2000.00');
+    }
+}
+
+// Firebase থেকে হিস্ট্রি লোড করুন
+database.ref('game/history').on('value', (snapshot) => {
+    const history = snapshot.val();
+    if (history) {
+        a = history.slice(0, 10); // সর্বশেষ 10টি ভ্যালু দেখান
+        document.getElementById('h').innerHTML = a.join('   ');
+    }
+});
+</script>
+
+</body>
+</html>
